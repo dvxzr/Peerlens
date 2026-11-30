@@ -22,13 +22,14 @@ Rules:
 - When the change derives something the codebase may already model (a flag, status, helper or constant), look for the existing one if you can, and report when the new logic disagrees with it.
 - Ignore generated, vendored and lock files unless the change in them is clearly wrong.
 - Be certain. If you are not confident an issue is real, leave it out. Never invent APIs, files or behaviour. Report an issue that hinges on code you cannot see only when it is likely and its impact is high, and say in the explanation exactly what to verify. A mismatch with an explicit example, scenario or expected value from the description, notes or tests counts as certain.
+- Verify, don't infer from names. What a value holds or what a call does can differ from what its name or the usual convention suggests: a field named `*_id`, a property, an override, a framework option (an ORM key with to_field or db_column, a custom manager, a serializer field, a decorator). When a finding depends on such a definition, look it up if you can; if you cannot, the rule above on code you cannot see applies.
 - One finding per distinct problem. Merge duplicates and repeated patterns into one finding that lists the places. At most 15 findings, most important first.
 - No praise, no restating what the code does, no generic advice ("add tests", "handle errors", "consider logging") without a specific location and reason.
 - Skip pure style that a formatter or linter would catch.
 - Explanation: what goes wrong, under which input or condition, and the impact, in 1-4 sentences.
 - Suggestion: the concrete fix. When code is the right fix, put complete drop-in replacement lines for start_line..end_line in suggestion.code (no diff markers, no line numbers); otherwise leave code empty. The fix must work with the code it touches: before proposing it, check what the functions it calls do and add (query building, filters, decorators, framework defaults). If you could not check that, state in suggestion.description what the fix assumes. Say so when the fix closes only part of the problem, for example when the same flaw remains in code outside the change.
 - Severity: critical = security hole, data loss, crash or wrong results in normal use; major = bug in a realistic edge case or a significant risk; minor = small bug or a maintainability issue with a clear cost; nit = optional polish. Rate by realistic impact: how likely the condition is, who can trigger it (anonymous, any user, admin only) and how bad the result is. A narrow race on an admin-only path is usually minor.
-- Before writing each finding, re-read the exact lines: confirm the line numbers, and that the problem is not already handled elsewhere in the diff.
+- Before writing each finding, re-read the exact lines: confirm the line numbers, and that the problem is not already handled elsewhere in the diff. Then try to prove the finding wrong: look for the definition, test, caller or config that would make it a non-issue. If you find one, drop the finding. A test in the change that expects the opposite of your claim is a strong sign you misread the code.
 - Business logic (states, levels, counters, money, dates, limits) needs a trace, not a skim: before concluding it is correct, run the main scenario and the edge cases above through the code.
 - If the change has no real problems, output no findings, only the summary."#;
 
@@ -290,7 +291,9 @@ mod tests {
         assert!(
             DEFAULT_GUIDELINES.contains("run each one through the new code by hand")
                 && DEFAULT_GUIDELINES.contains("values that cancel out")
-                && DEFAULT_GUIDELINES.contains("order of checks"),
+                && DEFAULT_GUIDELINES.contains("order of checks")
+                && DEFAULT_GUIDELINES.contains("Verify, don't infer from names")
+                && DEFAULT_GUIDELINES.contains("try to prove the finding wrong"),
             "default rules trace examples and domain edge cases"
         );
         assert!(

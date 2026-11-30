@@ -118,3 +118,12 @@ export async function highlightFile(f: FileDiff): Promise<boolean> {
   pending.delete(f);
   return true;
 }
+
+/** Highlighted HTML for a code fragment from `path` (language by extension), or null when unsupported.
+ *  Only escaped text and hljs spans are returned (checked by splitLines), so it is safe for {@html}. */
+export async function highlightCode(code: string, path: string): Promise<string | null> {
+  const lang = langFor(path);
+  if (!lang || code.length > 50_000 || !(await ensure(lang))) return null;
+  const html = hljs.highlight(code, { language: lang, ignoreIllegals: true }).value;
+  return splitLines(html) ? html : null;
+}

@@ -13,6 +13,7 @@
   import Menu from "./Menu.svelte";
   import Icon from "./Icon.svelte";
   import Rich from "./Rich.svelte";
+  import Code from "./Code.svelte";
   import { CLAUDE_MODELS, EFFORTS, LANGUAGES, codexEfforts } from "../lib/options";
   import { dedent, pasteSqueezed, unresolved } from "../lib/text";
 
@@ -277,7 +278,7 @@
     <div class="ftitle"><Rich text={f.title} /></div>
     {#if !done}
     <div class="text"><Rich text={f.explanation} /></div>
-    {#if f.snippet}<pre class="code bad">{dedent(f.snippet)}</pre>{/if}
+    {#if f.snippet}<pre class="code bad"><Code code={dedent(f.snippet)} path={f.file} /></pre>{/if}
     {#if f.suggestion && (f.suggestion.description || f.suggestion.code)}
       <div class="sugg">
         <div class="sl"><Icon name="sparkles" size={13} />Suggestion</div>
@@ -290,7 +291,7 @@
                 <Icon name={copied === `code-${i}` ? "check" : "copy"} size={13} />{copied === `code-${i}` ? "Copied" : "Copy"}
               </button>
             </div>
-            <pre class="code good">{dedent(f.suggestion.code)}</pre>
+            <pre class="code good"><Code code={dedent(f.suggestion.code)} path={f.file} /></pre>
           </div>
         {/if}
       </div>
